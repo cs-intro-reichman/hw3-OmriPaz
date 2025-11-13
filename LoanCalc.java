@@ -9,13 +9,9 @@ public class LoanCalc {
     // interest rate (double, as a percentage), and number of payments (int).  
 	public static void main(String[] args) {		
 		// Gets the loan data
-		// double loan = Double.parseDouble(args[0]);
-		// double rate = Double.parseDouble(args[1]);
-		// int n = Integer.parseInt(args[2]);
-		double loan = 100000;
-		double rate = 3;
-		int n = 24;
-		endBalance(loan, rate, n, 10000);
+		double loan = Double.parseDouble(args[0]);
+		double rate = Double.parseDouble(args[1]);
+		int n = Integer.parseInt(args[2]);
 		System.out.println("Loan = " + loan + ", interest rate = " + rate + "%, periods = " + n);
 
 		// Computes the periodical payment using brute force search
@@ -47,11 +43,14 @@ public class LoanCalc {
 	// Side effect: modifies the class variable iterationCounter.
     public static double bruteForceSolver(double loan, double rate, int n, double epsilon) {
 		// Replace the following statement with your code
-		int paymentSum = 1;
-		while (endBalance(loan, rate, n, paymentSum) + epsilon > 0) {
-			paymentSum++;
+		double g = loan/n;
+		iterationCounter = 0;
+
+		while (endBalance(loan, rate, n, g) > 0) {
+			g += epsilon;
+			iterationCounter++;
 		}
-		return paymentSum;
+		return g;
     }
     
     // Uses bisection search to compute an approximation of the periodical payment 
@@ -61,6 +60,22 @@ public class LoanCalc {
 	// Side effect: modifies the class variable iterationCounter.
     public static double bisectionSolver(double loan, double rate, int n, double epsilon) {  
         // Replace the following statement with your code
-		return 0;
+		double lo = loan/n;
+		double hi = loan * (1 + (rate/100));
+		double g = 0;
+
+		iterationCounter = 0;
+		
+		while ((hi - lo) > epsilon) {
+			g = (lo + hi) / 2;
+			if (endBalance(loan, rate, n, g) * endBalance(loan, rate, n, lo) > 0) {
+				lo = g;
+			} else {
+				hi = g;
+			}
+			iterationCounter++;
+		}
+
+		return g;
     }
 }
