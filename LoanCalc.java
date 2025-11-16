@@ -29,7 +29,11 @@ public class LoanCalc {
 	// interest rate (as a percentage), the number of periods (n), and the periodical payment.
 	private static double endBalance(double loan, double rate, int n, double payment) {	
 		// Replace the following statement with your code
-		return 0;
+		double remainder = loan;
+		for (int i = 1; i <= n; i++) {
+			remainder = (remainder - payment) * (1 + (rate/100));
+		}
+		return remainder;
 	}
 	
 	// Uses sequential search to compute an approximation of the periodical payment
@@ -39,7 +43,14 @@ public class LoanCalc {
 	// Side effect: modifies the class variable iterationCounter.
     public static double bruteForceSolver(double loan, double rate, int n, double epsilon) {
 		// Replace the following statement with your code
-		return 0;
+		double g = loan/n;
+		iterationCounter = 0;
+
+		while (endBalance(loan, rate, n, g) > 0) {
+			g += epsilon;
+			iterationCounter++;
+		}
+		return g;
     }
     
     // Uses bisection search to compute an approximation of the periodical payment 
@@ -49,6 +60,22 @@ public class LoanCalc {
 	// Side effect: modifies the class variable iterationCounter.
     public static double bisectionSolver(double loan, double rate, int n, double epsilon) {  
         // Replace the following statement with your code
-		return 0;
+		double lo = loan/n;
+		double hi = loan * (1 + (rate/100));
+		double g = 0;
+
+		iterationCounter = 0;
+		
+		while ((hi - lo) > epsilon) {
+			g = (lo + hi) / 2;
+			if (endBalance(loan, rate, n, g) * endBalance(loan, rate, n, lo) > 0) {
+				lo = g;
+			} else {
+				hi = g;
+			}
+			iterationCounter++;
+		}
+
+		return g;
     }
 }
